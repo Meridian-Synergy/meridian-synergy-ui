@@ -1,5 +1,7 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
+import { computed } from 'vue'
+
+const props = withDefaults(defineProps<{
   label:    string
   variant?: 'active' | 'inactive' | 'pending' | 'alert' | 'warning' | 'navy' | 'sky' | 'orange'
   dot?:     boolean
@@ -7,6 +9,11 @@ withDefaults(defineProps<{
   variant: 'active',
   dot:     true,
 })
+
+// The dot only belongs to status variants. `isStatusVariant` was referenced by the
+// template but never defined, so the dot never rendered and type-checking failed in
+// consumers that type-check their dependencies.
+const isStatusVariant = computed(() => STATUS_VARIANTS.includes(props.variant))
 </script>
 
 <template>

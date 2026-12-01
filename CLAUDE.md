@@ -132,7 +132,7 @@ pnpm build              # Build package pour distribution
 pnpm vitest             # Tests (stories via addon-vitest + Playwright headless)
 ```
 
-Les tests tournent en mode browser (Chromium headless) via `vitest.config.ts` qui charge `@storybook/addon-vitest`. Il n'y a pas de commande `pnpm test` fonctionnelle — utiliser `pnpm vitest`.
+Les tests tournent en mode browser (Chromium headless) via `vitest.config.ts` qui charge `@storybook/addon-vitest`. Il n'y a pas de commande `pnpm test` fonctionnelle — utiliser `pnpm vitest`. Les tests tournent aussi en CI sur chaque PR (`ci.yml`, job `test`).
 
 ---
 
@@ -268,8 +268,11 @@ export { default as MsButton } from './components/MsButton/MsButton.vue'
 | Composant | Variants / Props notables | Stories |
 |---|---|---|
 | `MsButton` | `primary`, `secondary`, `cta`, `critical` / `sm`, `md`, `lg` | ✅ |
-| `MsInput` | `modelValue`, `label`, `placeholder`, `hint`, `error`, `disabled`, `type` | ✅ |
+| `MsInput` | `modelValue`, `label`, `placeholder`, `hint`, `error`, `disabled`, `type`, `id` ; attributes go to the `<input>` (class/style stay on the wrapper) | ✅ |
 | `MsBadge` | `active`, `inactive`, `pending`, `alert`, `warning`, `navy`, `sky`, `orange` / `dot` | ✅ |
+| `MsSpinner` | `label` (visually hidden, announced), `sm`, `md`, `lg`, `dark` | ✅ |
+| `MsLoadingState` | `label` (visible), `minHeight`, `dark` | ✅ |
+| `MsSegmented` | `modelValue`, `options`, `label` (group name), `sm`, `md`, `dark` ; keyboard radio group | ✅ |
 | `MsAlert` | `info`, `success`, `warning`, `error`, `navy` / `title`, `action` | ❌ à créer |
 | `MsCard` | slots header/body/footer | ❌ à créer |
 | `MsModal` | slot contenu, overlay | ❌ à créer |

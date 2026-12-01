@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import { expect } from 'storybook/test'
 import MsBadge from './MsBadge.vue'
 
 const meta: Meta<typeof MsBadge> = {
@@ -27,4 +28,18 @@ export const Sky:      Story = { args: { label: 'PDRA G-1', variant: 'sky',  dot
 export const Dark: Story = {
   args: { label: 'Actif', variant: 'active' },
   parameters: { backgrounds: { default: 'dark' } },
+}
+
+// Status variants show their dot; other variants never do, even with dot=true.
+export const DotOnStatusOnly: Story = {
+  render: () => ({
+    components: { MsBadge },
+    template: '<div><MsBadge label="Actif" variant="active" /> <MsBadge label="Ciel" variant="sky" :dot="true" /> <MsBadge label="Sans" variant="active" :dot="false" /></div>',
+  }),
+  play: async ({ canvasElement }) => {
+    const badges = canvasElement.querySelectorAll('.ms-badge')
+    await expect(badges[0]!.querySelector('.ms-badge__dot')).not.toBeNull()
+    await expect(badges[1]!.querySelector('.ms-badge__dot')).toBeNull()
+    await expect(badges[2]!.querySelector('.ms-badge__dot')).toBeNull()
+  },
 }

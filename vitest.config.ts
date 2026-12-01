@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitest/config';
+import vue from '@vitejs/plugin-vue';
 
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 
@@ -12,6 +13,9 @@ const dirname =
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
+  // A vitest.config REPLACES vite.config: without this plugin no .vue file compiles and
+  // every story file fails before running a single test (the suite was red on main).
+  plugins: [vue()],
   test: {
     projects: [
       {
