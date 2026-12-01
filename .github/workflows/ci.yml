@@ -21,3 +21,19 @@ jobs:
       - run: pnpm install
       - name: Build Storybook
         run: pnpm build-storybook
+
+  test:
+    # ⚠️ Pinned: ubuntu-latest is 26.04, where Playwright < 1.61 no longer installs its
+    # browser dependencies (red CI with no commit, lived on waypoint360-ui 2026-10-23).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # Story render tests + play functions (behaviour and accessibility contracts).
+      - run: pnpm vitest run

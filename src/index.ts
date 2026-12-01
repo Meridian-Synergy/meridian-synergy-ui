@@ -24,3 +24,7 @@ export { default as MsSocialCard     } from './components/MsSocialCard/MsSocialC
 export { default as MsThemeToggle      } from './components/MsThemeToggle/MsThemeToggle.vue'
 export { default as MsLocaleSwitcher } from './components/MsLocaleSwitcher/MsLocaleSwitcher.vue'
 export type { LocaleOption }           from './components/MsLocaleSwitcher/MsLocaleSwitcher.vue'
+export { default as MsSpinner       } from './components/MsSpinner/MsSpinner.vue'
+export { default as MsLoadingState  } from './components/MsLoadingState/MsLoadingState.vue'
+export { default as MsSegmented     } from './components/MsSegmented/MsSegmented.vue'
+export type { MsSegmentedOption }     from './components/MsSegmented/MsSegmented.vue'
