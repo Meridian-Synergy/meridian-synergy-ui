@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) — versioning:
 
 ---
 
+## [1.4.0](https://github.com/Meridian-Synergy/meridian-synergy-ui/compare/v1.3.0...v1.4.0) (2026-12-01)
+
+
+### Features
+
+* MsSpinner, MsLoadingState, MsSegmented ; MsInput et MsBadge corrigés ([#27](https://github.com/Meridian-Synergy/meridian-synergy-ui/issues/27)) ([d781a84](https://github.com/Meridian-Synergy/meridian-synergy-ui/commit/d781a84bf098888912ea8a853a11c12bcbb01c45))
+
 ## [1.3.0](https://github.com/Meridian-Synergy/meridian-synergy-ui/compare/v1.2.1...v1.3.0) (2026-10-23)
 
 
