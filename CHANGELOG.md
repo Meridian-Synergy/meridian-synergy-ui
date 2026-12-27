@@ -5,6 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) — versioning:
 
 ---
 
+## [1.5.0](https://github.com/Meridian-Synergy/meridian-synergy-ui/compare/v1.4.0...v1.5.0) (2026-12-27)
+
+
+### Features
+
+* add MsConstellation, an interactive night-sky explorer of organisations ([#33](https://github.com/Meridian-Synergy/meridian-synergy-ui/issues/33)) ([1e6a00c](https://github.com/Meridian-Synergy/meridian-synergy-ui/commit/1e6a00c64fff02777d70df749105bdb9ebef3472))
+* MsConstellation full screen mode and clearer French-ties label ([#36](https://github.com/Meridian-Synergy/meridian-synergy-ui/issues/36)) ([45b7f00](https://github.com/Meridian-Synergy/meridian-synergy-ui/commit/45b7f00b7849b54ea7503e5d10b215f39445e9fa))
+
+
+### Bug Fixes
+
+* keep MsConstellation labels in frame, fit mobile, resist host prose styles ([#35](https://github.com/Meridian-Synergy/meridian-synergy-ui/issues/35)) ([63eae6f](https://github.com/Meridian-Synergy/meridian-synergy-ui/commit/63eae6fa1dbdfddb3498789aff3d0fcb422bb5d3))
+
 ## [1.4.0](https://github.com/Meridian-Synergy/meridian-synergy-ui/compare/v1.3.0...v1.4.0) (2026-12-01)
 
 
