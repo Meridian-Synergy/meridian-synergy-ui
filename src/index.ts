@@ -28,3 +28,5 @@ export { default as MsSpinner       } from './components/MsSpinner/MsSpinner.vue
 export { default as MsLoadingState  } from './components/MsLoadingState/MsLoadingState.vue'
 export { default as MsSegmented     } from './components/MsSegmented/MsSegmented.vue'
 export type { MsSegmentedOption }     from './components/MsSegmented/MsSegmented.vue'
+export { default as MsConstellation } from './components/MsConstellation/MsConstellation.vue'
+export type { ConstellationItem, ConstellationSource } from './components/MsConstellation/MsConstellation.vue'
