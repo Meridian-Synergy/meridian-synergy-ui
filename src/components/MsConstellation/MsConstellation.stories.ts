@@ -112,3 +112,21 @@ export const InsideArticle: Story = {
     await expect(getComputedStyle(hint).fontSize).toBe('13px')
   },
 }
+
+export const FullScreen: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const button = canvas.getByRole('button', { name: 'Plein écran' })
+    await expect(button).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(button)
+    const exit = await canvas.findByRole('button', { name: 'Quitter le plein écran' })
+    await expect(exit).toHaveAttribute('aria-pressed', 'true')
+    // Either the native Fullscreen API or the window-covering fallback is active.
+    const sky = canvasElement.querySelector('.sky') as HTMLElement
+    await expect(document.fullscreenElement === sky || sky.classList.contains('sky--expanded')).toBe(true)
+    await userEvent.click(exit)
+    await expect(await canvas.findByRole('button', { name: 'Plein écran' })).toHaveAttribute('aria-pressed', 'false')
+    await expect(sky.classList.contains('sky--expanded')).toBe(false)
+    await expect(document.documentElement.style.overflow).toBe('')
+  },
+}

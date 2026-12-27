@@ -343,6 +343,38 @@ function togglePlay() {
   playing.value = true
   timer = setInterval(() => { setDay(dayIndex.value + 1); if (dayIndex.value >= dayCount) stopPlay() }, 60)
 }
+// ---------- full screen ----------
+// The Fullscreen API where the browser offers it on an element; elsewhere (iPhone Safari)
+// the map and its panel cover the window instead. Escape leaves both modes.
+const sky = ref<HTMLDivElement | null>(null)
+const nativeFull = ref(false)
+const expanded = ref(false)
+const fullscreen = computed(() => nativeFull.value || expanded.value)
+function setExpanded(on: boolean) {
+  expanded.value = on
+  document.documentElement.style.overflow = on ? 'hidden' : ''
+}
+async function toggleFullscreen() {
+  if (document.fullscreenElement) { await document.exitFullscreen(); return }
+  if (expanded.value) { setExpanded(false); return }
+  const el = sky.value
+  if (el?.requestFullscreen) {
+    try { await el.requestFullscreen(); return } catch { /* refused: fall back to covering the window */ }
+  }
+  setExpanded(true)
+}
+const onFullscreenChange = () => { nativeFull.value = document.fullscreenElement === sky.value }
+const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && expanded.value) setExpanded(false) }
+onMounted(() => {
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+  document.addEventListener('keydown', onKey)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+  document.removeEventListener('keydown', onKey)
+  if (expanded.value) setExpanded(false)
+})
+
 const zoomIn = () => (stage.value as any)?.__zoomBy?.(1.8)
 const zoomOut = () => (stage.value as any)?.__zoomBy?.(1 / 1.8)
 const zoomReset = () => (stage.value as any)?.__zoomReset?.()
@@ -351,13 +383,14 @@ const hubVictims = computed(() => selectedHub.value ? selectedHub.value.ids.map(
 
 <template>
   <div class="ms-constellation">
-    <div class="sky">
+    <div ref="sky" class="sky" :class="{ 'sky--expanded': expanded, 'sky--full': fullscreen }">
       <div ref="stage" class="stage">
         <canvas ref="canvas" class="canvas" role="img" :aria-label="`Constellation de ${items.length} organisations par secteur`" />
         <div class="zoom">
           <button type="button" aria-label="Zoomer" @click="zoomIn">+</button>
           <button type="button" aria-label="Dézoomer" @click="zoomOut">−</button>
           <button type="button" @click="zoomReset">Tout voir</button>
+          <button type="button" class="full" :aria-pressed="fullscreen" @click="toggleFullscreen">{{ fullscreen ? 'Quitter le plein écran' : 'Plein écran' }}</button>
         </div>
         <div v-if="tip" class="tip" :style="{ left: `${tip.x + 16}px`, top: `${tip.y + 16}px` }">
           <b>{{ tip.title }}</b><span>{{ tip.text }}</span>
@@ -387,7 +420,7 @@ const hubVictims = computed(() => selectedHub.value ? selectedHub.value.ids.map(
             <option value="C">Revendiquée seulement</option>
           </select>
         </label>
-        <label class="chk"><input v-model="includeUncertain" type="checkbox"> Inclure les liens avec la France probables</label>
+        <label class="chk"><input v-model="includeUncertain" type="checkbox"> Inclure les organisations dont l'attache française est probable</label>
         <label class="chk"><input v-model="claimedOnly" type="checkbox"> Seulement les attaques revendiquées</label>
         <ul class="legend">
           <li><i class="lv-A" />Confirmée par l'organisation</li>
@@ -533,6 +566,12 @@ details.more a { display: block; margin-top: 4px; }
   .timeline { flex-wrap: wrap; }
   .day { flex-basis: 100%; text-align: center; }
 }
+/* Full screen: native (:fullscreen) or covering the window (--expanded). */
+.sky--expanded { position: fixed; inset: 0; z-index: 1000; border-radius: 0; }
+.sky:fullscreen { border-radius: 0; width: 100vw; height: 100vh; }
+.sky--full .stage { height: 100vh; height: 100dvh; }
+.sky--full .side { max-height: 100vh; max-height: 100dvh; }
+@media (max-width: 860px) { .sky--full { overflow: auto; } .sky--full .side { max-height: none; } }
 /* Host pages may style bare elements (an article's prose, for instance): restate what
    this component relies on with enough specificity to win. */
 .ms-constellation .side p, .ms-constellation .table-block p { margin: 0 0 var(--ms-space-sm); line-height: 1.5; }
