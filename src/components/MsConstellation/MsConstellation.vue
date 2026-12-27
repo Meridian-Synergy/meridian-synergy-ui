@@ -169,6 +169,8 @@ onMounted(async () => {
     label: token('--ms-color-muted', '#8C95AA'),
   }
   const LEVEL_COLOR: Record<string, string> = { A: C.A, B: C.B, C: C.Cc }
+  const NARROW = 440
+  const LABEL_FONT = `700 13px ${token('--ms-font-condensed', 'Barlow Condensed, sans-serif')}`
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   // layout: one anchor per sector on an ellipse
@@ -245,10 +247,29 @@ onMounted(async () => {
     for (const h of hubs) {
       if (day.value && !h.ids.some(i => isLit(nodes[i]))) continue
       ctx.fillStyle = C.provider; ctx.beginPath(); ctx.arc(X(h), Y(h), Math.max(2.5, h.r * T.k * 1.3 * Math.sqrt(Z.k)), 0, 7); ctx.fill()
-      if (h.ids.length >= 5 || Z.k >= 3) { ctx.font = `600 12px ${token('--ms-font-body', 'Barlow, sans-serif')}`; ctx.fillStyle = '#FFD0C2'; ctx.fillText(h.k, X(h) + 7, Y(h) + 4) }
+      if (h.ids.length >= 5 || Z.k >= 3) {
+        ctx.font = `600 12px ${token('--ms-font-body', 'Barlow, sans-serif')}`; ctx.fillStyle = '#FFD0C2'
+        // Name on the right of the hub, or on its left when it would leave the frame.
+        const right = X(h) + 7 + ctx.measureText(h.k).width <= W - 4
+        ctx.textAlign = right ? 'start' : 'end'; ctx.fillText(h.k, right ? X(h) + 7 : X(h) - 7, Y(h) + 4); ctx.textAlign = 'start'
+      }
     }
-    ctx.font = `700 13px ${token('--ms-font-condensed', 'Barlow Condensed, sans-serif')}`; ctx.textAlign = 'center'
-    for (const s of secs) { const a = anchor[s]; ctx.fillStyle = sector.value && sector.value !== s ? 'rgba(140,149,170,.3)' : C.label; ctx.fillText(props.sectors[s], X({ x: a.lx! }), Y({ y: a.ly! })) }
+    ctx.font = LABEL_FONT; ctx.textAlign = 'center'
+    // Sector labels stay inside the frame and never overlap: a label that would collide
+    // with one already placed moves down one line at a time.
+    const placed: { x0: number, x1: number, y0: number, y1: number }[] = []
+    // On a narrow frame, 17 labels cannot fit around the sky: only the selected sector
+    // is named until the reader zooms in.
+    const labelled = W >= NARROW || Z.k >= 2 ? secs : secs.filter(s => s === sector.value)
+    for (const s of labelled) {
+      const a = anchor[s], w = ctx.measureText(props.sectors[s]!).width, half = w / 2 + 4
+      const x = Math.min(Math.max(X({ x: a.lx! }), half), W - half)
+      let y = Y({ y: a.ly! })
+      for (let tries = 0; tries < 4 && placed.some(r => x - half < r.x1 && x + half > r.x0 && y - 12 < r.y1 && y + 2 > r.y0); tries++) y += 14
+      placed.push({ x0: x - half, x1: x + half, y0: y - 12, y1: y + 2 })
+      ctx.fillStyle = sector.value && sector.value !== s ? 'rgba(140,149,170,.3)' : C.label
+      ctx.fillText(props.sectors[s]!, x, y)
+    }
     ctx.textAlign = 'start'
     if (act) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(act), Y(act), Math.max(5, RS(act.r || 3) + 4), 0, 7); ctx.stroke(); ctx.lineWidth = 0.6
@@ -260,8 +281,14 @@ onMounted(async () => {
     const r = st.getBoundingClientRect(), p = devicePixelRatio || 1
     W = r.width; H = r.height; cv.width = W * p; cv.height = H * p; ctx.setTransform(p, 0, 0, p, 0, 0)
     // keep the clusters clear of the zoom buttons (top) and the timeline (bottom)
-    const top = 64, bottom = 84, h = Math.max(120, H - top - bottom)
-    const [a, b, c, d] = ext, k = Math.min(W / (b - a + 40), h / (d - c + 40))
+    ctx.font = LABEL_FONT
+    // Wide frames keep room for half the widest label on each side; narrow ones give
+    // the whole width to the stars and show labels on demand (see draw).
+    const side = W >= NARROW ? Math.max(...secs.map(s => ctx.measureText(props.sectors[s]!).width)) / 2 + 8 : 8
+    const timeline = st.querySelector<HTMLElement>('.timeline')
+    const top = 64, bottom = (timeline?.offsetHeight ?? 56) + 28, h = Math.max(120, H - top - bottom)
+    const w = Math.max(120, W - 2 * side)
+    const [a, b, c, d] = ext, k = Math.min(w / (b - a + 20), h / (d - c + 40))
     T = { k, x: W / 2 - (a + b) / 2 * k, y: top + h / 2 - (c + d) / 2 * k }
     draw()
   }
@@ -499,5 +526,22 @@ th button { background: none; border: 0; font: inherit; font-weight: 700; color:
 details.more summary { cursor: pointer; color: var(--ms-color-muted-strong); font-size: 13px; }
 details.more a { display: block; margin-top: 4px; }
 .pager { display: flex; gap: var(--ms-space-md); align-items: center; justify-content: center; margin-top: var(--ms-space-md); }
-@media (max-width: 860px) { .sky { grid-template-columns: 1fr; } .stage { height: 70vh; } .side { max-height: none; } }
+@media (max-width: 860px) {
+  .sky { grid-template-columns: 1fr; }
+  .stage { height: min(70vh, 130vw); }
+  .side { max-height: none; }
+  .timeline { flex-wrap: wrap; }
+  .day { flex-basis: 100%; text-align: center; }
+}
+/* Host pages may style bare elements (an article's prose, for instance): restate what
+   this component relies on with enough specificity to win. */
+.ms-constellation .side p, .ms-constellation .table-block p { margin: 0 0 var(--ms-space-sm); line-height: 1.5; }
+.ms-constellation .meta, .ms-constellation .hint { font-size: 13px; color: var(--ms-color-muted-strong); }
+.ms-constellation .legend, .ms-constellation .sources { display: grid; padding: 0; list-style: none; }
+.ms-constellation .legend { gap: 4px; margin: 0; }
+.ms-constellation .sources { gap: var(--ms-space-sm); margin: var(--ms-space-sm) 0 0; }
+.ms-constellation .legend li { font-size: 13px; line-height: 1.5; color: var(--ms-color-muted-strong); }
+.ms-constellation .sources li { font-size: 14px; line-height: 1.5; }
+.ms-constellation .table-block h2 { margin: 0 0 var(--ms-space-md); padding: 0; border: 0; font-size: 1.5rem; }
+.ms-constellation .card h3 { margin: 0 0 var(--ms-space-xs); font-size: 20px; }
 </style>

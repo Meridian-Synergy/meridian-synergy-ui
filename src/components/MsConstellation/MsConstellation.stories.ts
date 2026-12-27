@@ -92,3 +92,23 @@ export const Paginated: Story = {
 export const Dark: Story = {
   parameters: { backgrounds: { default: 'dark' } },
 }
+
+// Host pages may style bare elements, like the site's article prose does with
+// `.prose[data-v-…] li` (specificity 0,2,1). The component must keep its own sizes.
+export const InsideArticle: Story = {
+  decorators: [() => ({
+    setup() {
+      const style = document.createElement('style')
+      style.textContent = '.prose[data-host] li { font-size: 20px; line-height: 2; } .prose[data-host] ul { display: flex; gap: 24px; margin-left: 40px; } .prose[data-host] p { font-size: 20px; margin-bottom: 40px; }'
+      document.head.appendChild(style)
+    },
+    template: '<div class="prose" data-host><story /></div>',
+  })],
+  play: async ({ canvasElement }) => {
+    const legendItem = canvasElement.querySelector('.legend li') as HTMLElement
+    await expect(getComputedStyle(legendItem).fontSize).toBe('13px')
+    await expect(getComputedStyle(legendItem.parentElement!).display).toBe('grid')
+    const hint = canvasElement.querySelector('.side .hint') as HTMLElement
+    await expect(getComputedStyle(hint).fontSize).toBe('13px')
+  },
+}
